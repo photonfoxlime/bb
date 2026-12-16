@@ -26,7 +26,7 @@ pacman -S blooming-blockery
 
 Homebrew
 ```shell
-brew install blooming-blockery
+brew install lighghteeloo/tap/blooming-blockery
 ```
 
 Winget
