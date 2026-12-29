@@ -549,7 +549,7 @@ mod tests {
     use super::{LinkFilesystem, resolve_confirmation_target};
     use crate::app::{AppState, DocumentMode, LinkModeMessage};
     use std::fs;
-    use std::path::PathBuf;
+    use std::path::{MAIN_SEPARATOR, PathBuf};
     use tempfile::tempdir;
 
     #[test]
@@ -649,7 +649,7 @@ mod tests {
             LinkFilesystem::with_roots(Some(home.path().to_path_buf()), PathBuf::from("/tmp"));
         let query = filesystem.directory_query(&docs);
 
-        assert_eq!(query, "~/docs/");
+        assert_eq!(query, format!("~{MAIN_SEPARATOR}docs{MAIN_SEPARATOR}"));
     }
 
     #[test]
