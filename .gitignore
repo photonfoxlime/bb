@@ -1,2 +1,49 @@
+# BEGIN COMMON GITIGNORE (tools/common-gitignore.mts)
+# Generated from tools/common-gitignore.mts — do not edit between markers.
+
+# OS metadata
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Desktop.ini
+*~
+.nfs*
+
+# Editor & IDE state
+*.swp
+*.swo
+.idea/
+
+# Dependencies, caches & debug logs
+node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Coverage, local scratch & secrets
+coverage/
+.nyc_output/
+.tmp/
+tmp/
+scratch/
+*.tmp
+.env
+.env.local
+.env.*.local
+# END COMMON GITIGNORE
+
 /target/
 _*/
