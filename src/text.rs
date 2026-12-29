@@ -210,7 +210,7 @@ fn latin_word_char_ranges(seg: &str) -> Vec<Range<usize>> {
 /// Tokenize Han segments using Jieba's search mode, which tends to produce
 /// tokens closer to search keywords.
 fn tokenize_han(jieba: &Jieba, seg: &str) -> Vec<String> {
-    jieba.cut_for_search(seg, true).into_iter().map(|t| t.to_string()).collect()
+    jieba.cut_for_search(seg, true).into_iter().map(|t| t.word.to_string()).collect()
 }
 
 /// Strong boundaries: always flush the current phrase.
