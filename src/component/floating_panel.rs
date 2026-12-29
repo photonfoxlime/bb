@@ -112,6 +112,7 @@ pub fn invisible_spacer<'a, M: 'a>() -> Element<'a, M> {
 pub struct PanelHeader;
 
 impl PanelHeader {
+    #[allow(clippy::new_ret_no_self)]
     pub fn new<'a, M: 'a>(
         title: impl Into<Element<'a, M>>, controls: impl Into<Element<'a, M>>,
     ) -> Element<'a, M> {
@@ -135,6 +136,7 @@ impl PanelHeader {
 pub struct SelectableRow;
 
 impl SelectableRow {
+    #[allow(clippy::new_ret_no_self)]
     pub fn new<'a, M: Clone + 'a>(
         content: impl Into<Element<'a, M>>, is_selected: bool, on_press: M,
     ) -> Element<'a, M> {

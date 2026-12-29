@@ -358,22 +358,24 @@ pub fn view<'a>(state: &'a AppState, target_block_id: BlockId) -> Element<'a, Me
         let children_toggle_tooltip = rust_i18n::t!("doc_friend_telescope_children").to_string();
         let remove_label = rust_i18n::t!("ui_remove").to_string();
         let current_input = active_editor_input(state);
-        let controls = view_friend_controls(
-            friend.parent_lineage_telescope,
-            friend.children_telescope,
-            &parent_toggle_tooltip,
-            &children_toggle_tooltip,
-            &remove_label,
-            Message::ReferencePanel(ReferencePanelMessage::ToggleParentLineageTelescope {
+        let controls = FriendControlsView {
+            parent_lineage_telescope: friend.parent_lineage_telescope,
+            children_telescope: friend.children_telescope,
+            parent_toggle_tooltip: &parent_toggle_tooltip,
+            children_toggle_tooltip: &children_toggle_tooltip,
+            remove_label: &remove_label,
+            on_toggle_parent_lineage: Message::ReferencePanel(
+                ReferencePanelMessage::ToggleParentLineageTelescope { target, friend_id },
+            ),
+            on_toggle_children: Message::ReferencePanel(
+                ReferencePanelMessage::ToggleChildrenTelescope { target, friend_id },
+            ),
+            on_remove_friend: Message::Structure(StructureMessage::RemoveFriendBlock {
                 target,
                 friend_id,
             }),
-            Message::ReferencePanel(ReferencePanelMessage::ToggleChildrenTelescope {
-                target,
-                friend_id,
-            }),
-            Message::Structure(StructureMessage::RemoveFriendBlock { target, friend_id }),
-        );
+        }
+        .view();
 
         panel = panel.push(
             ReferenceRow {
@@ -510,8 +512,7 @@ fn view_link_preview<'a>(
             if let Some(markdown_preview) = expanded_markdown_preview {
                 let markdown_widget: Element<'a, Message> =
                     markdown::view(markdown_preview, markdown_preview_settings(is_dark_mode))
-                        .map(move |uri| Message::MarkdownPreviewLinkClicked(target_block_id, uri))
-                        .into();
+                        .map(move |uri| Message::MarkdownPreviewLinkClicked(target_block_id, uri));
                 container(markdown_widget).padding(theme::LINK_CHIP_PAD).width(Length::Fill).into()
             } else {
                 iced::widget::Space::new().height(Length::Shrink).into()
@@ -592,57 +593,67 @@ fn active_link_perspective_input(
     }
 }
 
-/// Render friend-only telescope controls plus the shared remove action.
-fn view_friend_controls(
-    parent_lineage_telescope: bool, children_telescope: bool, parent_toggle_tooltip: &str,
-    children_toggle_tooltip: &str, remove_label: &str, on_toggle_parent_lineage: Message,
-    on_toggle_children: Message, on_remove_friend: Message,
-) -> Element<'static, Message> {
-    row![]
-        .spacing(theme::FRIEND_TOGGLE_GAP)
-        .padding(Padding::ZERO.left(theme::TOOLTIP_PAD))
-        .align_y(iced::alignment::Vertical::Center)
-        .push(
-            tooltip(
-                IconButton::toggle_with_size(
-                    icons::icon_corner_up_left().size(theme::FRIEND_TOGGLE_ICON_SIZE).into(),
-                    parent_lineage_telescope,
-                    theme::FRIEND_TOGGLE_SIZE,
-                    0.0,
+/// View arguments for friend-only telescope controls plus the shared remove action.
+struct FriendControlsView<'a> {
+    parent_lineage_telescope: bool,
+    children_telescope: bool,
+    parent_toggle_tooltip: &'a str,
+    children_toggle_tooltip: &'a str,
+    remove_label: &'a str,
+    on_toggle_parent_lineage: Message,
+    on_toggle_children: Message,
+    on_remove_friend: Message,
+}
+
+impl FriendControlsView<'_> {
+    /// Render friend-only telescope controls plus the shared remove action.
+    fn view(self) -> Element<'static, Message> {
+        row![]
+            .spacing(theme::FRIEND_TOGGLE_GAP)
+            .padding(Padding::ZERO.left(theme::TOOLTIP_PAD))
+            .align_y(iced::alignment::Vertical::Center)
+            .push(
+                tooltip(
+                    IconButton::toggle_with_size(
+                        icons::icon_corner_up_left().size(theme::FRIEND_TOGGLE_ICON_SIZE).into(),
+                        self.parent_lineage_telescope,
+                        theme::FRIEND_TOGGLE_SIZE,
+                        0.0,
+                    )
+                    .on_press(self.on_toggle_parent_lineage),
+                    text(self.parent_toggle_tooltip.to_owned())
+                        .size(theme::SMALL_TEXT_SIZE)
+                        .font(theme::INTER),
+                    tooltip::Position::Bottom,
                 )
-                .on_press(on_toggle_parent_lineage),
-                text(parent_toggle_tooltip.to_owned())
-                    .size(theme::SMALL_TEXT_SIZE)
-                    .font(theme::INTER),
-                tooltip::Position::Bottom,
+                .style(theme::tooltip)
+                .padding(theme::TOOLTIP_PAD)
+                .gap(theme::TOOLTIP_GAP),
             )
-            .style(theme::tooltip)
-            .padding(theme::TOOLTIP_PAD)
-            .gap(theme::TOOLTIP_GAP),
-        )
-        .push(
-            tooltip(
-                IconButton::toggle_with_size(
-                    icons::icon_corner_down_right().size(theme::FRIEND_TOGGLE_ICON_SIZE).into(),
-                    children_telescope,
-                    theme::FRIEND_TOGGLE_SIZE,
-                    0.0,
+            .push(
+                tooltip(
+                    IconButton::toggle_with_size(
+                        icons::icon_corner_down_right().size(theme::FRIEND_TOGGLE_ICON_SIZE).into(),
+                        self.children_telescope,
+                        theme::FRIEND_TOGGLE_SIZE,
+                        0.0,
+                    )
+                    .on_press(self.on_toggle_children),
+                    text(self.children_toggle_tooltip.to_owned())
+                        .size(theme::SMALL_TEXT_SIZE)
+                        .font(theme::INTER),
+                    tooltip::Position::Bottom,
                 )
-                .on_press(on_toggle_children),
-                text(children_toggle_tooltip.to_owned())
-                    .size(theme::SMALL_TEXT_SIZE)
-                    .font(theme::INTER),
-                tooltip::Position::Bottom,
+                .style(theme::tooltip)
+                .padding(theme::TOOLTIP_PAD)
+                .gap(theme::TOOLTIP_GAP),
             )
-            .style(theme::tooltip)
-            .padding(theme::TOOLTIP_PAD)
-            .gap(theme::TOOLTIP_GAP),
-        )
-        .push(
-            TextButton::destructive(remove_label.to_string(), theme::FRIEND_POINT_SIZE)
-                .height(Length::Fixed(theme::FRIEND_PERSPECTIVE_HEIGHT))
-                .padding(Padding::ZERO)
-                .on_press(on_remove_friend),
-        )
-        .into()
+            .push(
+                TextButton::destructive(self.remove_label.to_string(), theme::FRIEND_POINT_SIZE)
+                    .height(Length::Fixed(theme::FRIEND_PERSPECTIVE_HEIGHT))
+                    .padding(Padding::ZERO)
+                    .on_press(self.on_remove_friend),
+            )
+            .into()
+    }
 }

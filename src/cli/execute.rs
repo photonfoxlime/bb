@@ -103,7 +103,7 @@ pub fn expand_cli_pairs(
 /// Format: canonical UUID string.
 pub fn resolve_block_id(store: &BlockStore, cli_id: &BlockId) -> Option<crate::store::BlockId> {
     let cli_str = &cli_id.0;
-    for (id, _) in &store.nodes {
+    for id in store.nodes.keys() {
         let id_str = format!("{}", id);
         if id_str.eq_ignore_ascii_case(cli_str) {
             return Some(*id);

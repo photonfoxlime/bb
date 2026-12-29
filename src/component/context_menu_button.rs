@@ -19,7 +19,7 @@ pub enum ContextMenuIcon {
 }
 
 impl ContextMenuIcon {
-    fn to_element<'a, Message: 'a>(&self) -> Element<'a, Message> {
+    fn to_element<'a, Message: 'a>(self) -> Element<'a, Message> {
         let icon = match self {
             | Self::Undo => icons::icon_undo(),
             | Self::Redo => icons::icon_redo(),

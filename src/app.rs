@@ -517,8 +517,8 @@ impl AppState {
                 }
                 | Event::Window(window::Event::Resized(size)) => {
                     Some(Message::WindowResized(WindowSize {
-                        width: size.width as f32,
-                        height: size.height as f32,
+                        width: size.width,
+                        height: size.height,
                     }))
                 }
                 | _ => None,
@@ -717,8 +717,7 @@ impl AppState {
                 error.to_string()
             }
         };
-        self.expanded_markdown_previews
-            .insert(block_id.clone(), markdown::parse(&markdown).collect());
+        self.expanded_markdown_previews.insert(*block_id, markdown::parse(&markdown).collect());
     }
 
     /// Resolve a clicked markdown URI to a concrete opener target.

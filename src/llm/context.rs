@@ -362,6 +362,7 @@ impl ContextFormatter {
     }
 
     /// Start building with lineage. Use `with_children` and `with_friends` to add optional sections.
+    #[allow(clippy::new_ret_no_self)]
     pub fn new(lineage: LineageContext) -> ContextFormatterBuilder {
         ContextFormatterBuilder::new(lineage)
     }
@@ -454,20 +455,19 @@ impl ContextFormatter {
         for (index, friend_block) in self.friends.iter().enumerate() {
             let mut line = format!("[{}] {}", index, friend_block.point());
 
-            if friend_block.parent_lineage_telescope {
-                if let Some(lineage) = friend_block.friend_lineage() {
-                    let lineage_str = lineage.points().collect::<Vec<_>>().join(" > ");
-                    line.push_str(&format!(" (lineage: {})", lineage_str));
-                }
+            if friend_block.parent_lineage_telescope
+                && let Some(lineage) = friend_block.friend_lineage()
+            {
+                let lineage_str = lineage.points().collect::<Vec<_>>().join(" > ");
+                line.push_str(&format!(" (lineage: {})", lineage_str));
             }
 
-            if friend_block.children_telescope {
-                if let Some(children) = friend_block.friend_children() {
-                    if !children.is_empty() {
-                        let children_str = children.point_strs().collect::<Vec<_>>().join("; ");
-                        line.push_str(&format!(" (children: {})", children_str));
-                    }
-                }
+            if friend_block.children_telescope
+                && let Some(children) = friend_block.friend_children()
+                && !children.is_empty()
+            {
+                let children_str = children.point_strs().collect::<Vec<_>>().join("; ");
+                line.push_str(&format!(" (children: {})", children_str));
             }
 
             if let Some(perspective) = friend_block.perspective() {

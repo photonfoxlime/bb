@@ -271,7 +271,7 @@ impl BlockStore {
         nodes: &FxHashMap<BlockId, BlockNode>, mut string_points: FxHashMap<BlockId, String>,
     ) -> FxHashMap<BlockId, PointContent> {
         let mut typed = FxHashMap::default();
-        for (id, _) in nodes.iter() {
+        for id in nodes.keys() {
             if let Some(s) = string_points.remove(id) {
                 typed.insert(*id, PointContent::from(s));
             }

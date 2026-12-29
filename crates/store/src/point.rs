@@ -148,7 +148,7 @@ impl PointLink {
 /// - `text` may be empty (e.g. a block that is purely a link collection).
 /// - `links` is append-only via [`Self::add_link`]; removal is index-based
 ///   via [`Self::remove_link`].
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PointContent {
     /// The plain-text body of the block.
     pub text: String,
@@ -179,12 +179,6 @@ impl PointContent {
         if index < self.links.len() {
             self.links.remove(index);
         }
-    }
-}
-
-impl Default for PointContent {
-    fn default() -> Self {
-        Self { text: String::new(), links: vec![] }
     }
 }
 

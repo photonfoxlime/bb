@@ -333,17 +333,17 @@ impl<'a> DocumentView<'a> {
         // Collect all enabled actions (visible + overflow)
         let mut enabled_actions = Vec::new();
         for descriptor in action_bar.visible_actions() {
-            if descriptor.availability == ActionAvailability::Enabled {
-                if let Some(message) = action_to_message(self.state, &block_id, &descriptor) {
-                    enabled_actions.push((descriptor.id, message));
-                }
+            if descriptor.availability == ActionAvailability::Enabled
+                && let Some(message) = action_to_message(self.state, &block_id, &descriptor)
+            {
+                enabled_actions.push((descriptor.id, message));
             }
         }
         for descriptor in &action_bar.overflow {
-            if descriptor.availability == ActionAvailability::Enabled {
-                if let Some(message) = action_to_message(self.state, &block_id, descriptor) {
-                    enabled_actions.push((descriptor.id, message));
-                }
+            if descriptor.availability == ActionAvailability::Enabled
+                && let Some(message) = action_to_message(self.state, &block_id, descriptor)
+            {
+                enabled_actions.push((descriptor.id, message));
             }
         }
 
@@ -405,7 +405,7 @@ impl<'a> DocumentView<'a> {
         .into();
 
         // Combine action buttons and menu items
-        let content = if enabled_actions.len() > 0 {
+        let content = if !enabled_actions.is_empty() {
             column![action_buttons_column, rule::horizontal(theme::RULE_WIDTH), menu_items]
                 .spacing(theme::CONTEXT_MENU_ITEM_SPACING)
         } else {
@@ -432,7 +432,7 @@ impl<'a> DocumentView<'a> {
         let menu_container = container(menu)
             .align_x(iced::alignment::Horizontal::Left)
             .align_y(iced::alignment::Vertical::Top)
-            .padding(iced::Padding::new(0.0).left(position.x as f32).top(position.y as f32));
+            .padding(iced::Padding::new(0.0).left(position.x).top(position.y));
 
         stack![background, menu_container].into()
     }
@@ -563,7 +563,7 @@ impl<'a> TreeView<'a> {
             IconButton::action(ring_icon).into()
         };
 
-        let is_focused = self.state.focus().map_or(false, |s| s.block_id == *block_id);
+        let is_focused = self.state.focus().is_some_and(|s| s.block_id == *block_id);
 
         // Only render action bar when block is focused
         let action_buttons: Element<'a, Message> = if is_focused {

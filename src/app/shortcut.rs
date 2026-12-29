@@ -566,7 +566,7 @@ fn action_shortcut_id_matches_key(
         | ShortcutId::Action(ActionId::AcceptAll) => {
             matches_command_or_ctrl_character(key, modifiers, "a", true)
         }
-        | ShortcutId::Action(_) | _ => false,
+        | _ => false,
     }
 }
 
@@ -790,7 +790,7 @@ fn trigger_target_block_id(state: &AppState) -> Option<BlockId> {
     state.focus().map(|s| s.block_id).or(state.edit_session)
 }
 
-fn sibling_slice<'a>(state: &'a AppState, parent: Option<BlockId>) -> &'a [BlockId] {
+fn sibling_slice(state: &AppState, parent: Option<BlockId>) -> &[BlockId] {
     if let Some(parent_id) = parent {
         state.store.children(&parent_id)
     } else {

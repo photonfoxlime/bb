@@ -766,7 +766,7 @@ mod tests {
             Message::InstructionPanel(root, InstructionPanelMessage::ClosePanel { panel_id }),
         );
 
-        assert!(state.ui().probe_panels.get(&root).is_none());
+        assert!(!state.ui().probe_panels.contains_key(&root));
     }
 
     #[test]

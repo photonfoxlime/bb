@@ -21,6 +21,7 @@
 //! 5. **Confirm** (Enter or click):
 //!    - directories open in-place and refresh candidates,
 //!    - files are appended to the block's `links` vec as a new reference link.
+//!
 //!    The text editor is unaffected.
 //! 6. **Cancel** (Escape): exits link mode with no changes.
 //! 7. **Double-`@`**: typing `@` as the first character in the search input
@@ -438,13 +439,13 @@ impl LinkFilesystem {
 
     /// Convert an absolute path into display/query form, abbreviating `$HOME`.
     fn path_to_query(&self, path: &Path) -> String {
-        if let Some(home) = self.home_dir.as_ref() {
-            if let Ok(relative) = path.strip_prefix(home) {
-                if relative.as_os_str().is_empty() {
-                    return "~".to_string();
-                }
-                return format!("~{}{}", std::path::MAIN_SEPARATOR, relative.display());
+        if let Some(home) = self.home_dir.as_ref()
+            && let Ok(relative) = path.strip_prefix(home)
+        {
+            if relative.as_os_str().is_empty() {
+                return "~".to_string();
             }
+            return format!("~{}{}", std::path::MAIN_SEPARATOR, relative.display());
         }
         path.display().to_string()
     }

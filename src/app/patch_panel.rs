@@ -77,22 +77,22 @@ pub(crate) fn view<'a, Msg: Clone + 'a>(
         panel = panel.push(render_rewrite_section(is_dark, section));
     }
 
-    if let Some(section) = children {
-        if !section.items.is_empty() {
-            let bulk_row = row![]
+    if let Some(section) = children
+        && !section.items.is_empty()
+    {
+        let bulk_row = row![]
+            .spacing(theme::PANEL_BUTTON_GAP)
+            .push(container(text(section.header)).width(Length::Fill))
+            .push(make_button(section.bulk_primary))
+            .push(make_button(section.bulk_secondary));
+        panel = panel.push(bulk_row);
+        for item in section.items {
+            let item_row = row![]
                 .spacing(theme::PANEL_BUTTON_GAP)
-                .push(container(text(section.header)).width(Length::Fill))
-                .push(make_button(section.bulk_primary))
-                .push(make_button(section.bulk_secondary));
-            panel = panel.push(bulk_row);
-            for item in section.items {
-                let item_row = row![]
-                    .spacing(theme::PANEL_BUTTON_GAP)
-                    .push(container(text(item.text)).width(Length::Fill))
-                    .push(make_button(item.primary))
-                    .push(make_button(item.secondary));
-                panel = panel.push(item_row);
-            }
+                .push(container(text(item.text)).width(Length::Fill))
+                .push(make_button(item.primary))
+                .push(make_button(item.secondary));
+            panel = panel.push(item_row);
         }
     }
 

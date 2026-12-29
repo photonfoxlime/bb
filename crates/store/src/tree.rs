@@ -461,7 +461,7 @@ impl BlockStore {
             return;
         }
         let removed = removed_ids.iter().copied().collect::<std::collections::HashSet<_>>();
-        let target_ids = self.friend_blocks.iter().map(|(id, _)| *id).collect::<Vec<_>>();
+        let target_ids = self.friend_blocks.keys().copied().collect::<Vec<_>>();
         let mut empty_targets = Vec::new();
         for target_id in target_ids {
             if let Some(friend_ids) = self.friend_blocks.get_mut(&target_id) {

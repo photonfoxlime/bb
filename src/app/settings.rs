@@ -836,16 +836,16 @@ pub fn handle(state: &mut AppState, message: SettingsMessage) -> Task<Message> {
         | SettingsMessage::MaxTokensChanged(kind, value) => {
             // Update the draft text field regardless of validity.
             state.settings.task_drafts.get_mut(kind).max_tokens_text = value.clone();
-            if let Ok(n) = value.parse::<u32>() {
-                if n > 0 {
-                    let mt = MaxTokens::new(n);
-                    state.settings_task_binding(kind).update(
-                        |draft| draft.token_limit = mt,
-                        |task_config| task_config.token_limit = mt,
-                    );
-                    tracing::debug!(?kind, n, "scheduled debounced token-limit persistence");
-                    return TaskSettingsPersistenceScheduler::schedule(state, kind);
-                }
+            if let Ok(n) = value.parse::<u32>()
+                && n > 0
+            {
+                let mt = MaxTokens::new(n);
+                state.settings_task_binding(kind).update(
+                    |draft| draft.token_limit = mt,
+                    |task_config| task_config.token_limit = mt,
+                );
+                tracing::debug!(?kind, n, "scheduled debounced token-limit persistence");
+                return TaskSettingsPersistenceScheduler::schedule(state, kind);
             }
             let _ = state.settings.bump_task_persist_revision(kind);
             Task::none()

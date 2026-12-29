@@ -18,23 +18,13 @@ use rustc_hash::FxHashMap;
 /// Invariant: every block id present in the store has a corresponding
 /// buffer and widget id. Rebuilt from scratch on undo/redo; incrementally
 /// updated on add/remove/edit operations.
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub(crate) struct EditorBuffers {
     buffers: FxHashMap<BlockId, text_editor::Content>,
     /// Stable `widget::Id` per block, used for programmatic focus.
     widget_ids: FxHashMap<BlockId, widget::Id>,
     /// Per-block cache of line tokenization for word-motion cursor shortcuts.
     word_token_cache: FxHashMap<BlockId, WordTokenizationCache>,
-}
-
-impl Default for EditorBuffers {
-    fn default() -> Self {
-        Self {
-            buffers: FxHashMap::default(),
-            widget_ids: FxHashMap::default(),
-            word_token_cache: FxHashMap::default(),
-        }
-    }
 }
 
 impl EditorBuffers {

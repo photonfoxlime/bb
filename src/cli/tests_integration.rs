@@ -635,13 +635,13 @@ fn build_deep_tree_then_navigate() {
 
     // Navigate forward from root using next
     cursor = root_id;
-    for i in 1..ids.len() {
+    for (i, &expected_id) in ids.iter().enumerate().skip(1) {
         let cmd = Commands::Nav(NavCommands::Next(NextCommand { block_id: BlockId(fmt(cursor)) }));
         let (_store, result) = cmd.execute(store.clone(), &PathBuf::from("."));
 
         match result {
             | CliResult::OptionalBlockId(Some(next_id)) => {
-                assert_eq!(next_id, ids[i]);
+                assert_eq!(next_id, expected_id);
                 cursor = next_id;
             }
             | _ => panic!("Expected next at level {}", i),
@@ -1016,7 +1016,7 @@ fn fold_multiple_blocks_then_verify() {
 
     // Toggle fold state for alternating children
     let mut expected_states = vec![];
-    for (_i, &child_id) in child_ids.iter().enumerate() {
+    for &child_id in child_ids.iter() {
         let initial = store.is_collapsed(&child_id);
         expected_states.push(!initial); // After toggle
 
@@ -1423,7 +1423,7 @@ fn empty_query_find() {
 
     match result {
         | CliResult::Find(matches) => {
-            assert!(matches.len() >= 1);
+            assert!(!matches.is_empty());
         }
         | _ => panic!("Expected Find"),
     }
@@ -1741,7 +1741,7 @@ fn mount_extract_creates_file() {
         output: output_path.clone(),
         format: None,
     }));
-    let (_store, result) = cmd.execute(store, &tmp.path());
+    let (_store, result) = cmd.execute(store, tmp.path());
 
     assert!(matches!(result, CliResult::Success));
     assert!(output_path.exists());

@@ -456,7 +456,7 @@ impl BlockStore {
         let mut stack = vec![*mount_point];
         let mut inlined_mount_count = 0;
         while let Some(current) = stack.pop() {
-            if self.nodes.get(&current).is_none() {
+            if !self.nodes.contains_key(&current) {
                 continue;
             }
 
@@ -506,7 +506,7 @@ impl BlockStore {
             .points
             .get(block_id)
             .map(|pc| pc.display_text().to_owned())
-            .and_then(|p| if p.is_empty() { None } else { Some(p) });
+            .filter(|p| !p.is_empty());
         let children = node.children().to_vec();
 
         // Collect descendant IDs, stopping at expanded mount boundaries.
@@ -678,7 +678,7 @@ impl BlockStore {
         let mut all_new_ids = Vec::new();
 
         // First pass: allocate fresh ids for every block in the sub-store.
-        for (old_id, _node) in &sub_store.nodes {
+        for old_id in sub_store.nodes.keys() {
             let new_id = Self::insert_node(&mut self.nodes, BlockNode::with_children(vec![]));
             id_map.insert(*old_id, new_id);
             all_new_ids.push(new_id);
@@ -744,8 +744,8 @@ impl BlockStore {
         }
 
         let mut kept_ids = Vec::new();
-        for (old_id, _node) in &self.nodes {
-            if !mounted_ids.contains(&old_id) {
+        for old_id in self.nodes.keys() {
+            if !mounted_ids.contains(old_id) {
                 kept_ids.push(*old_id);
             }
         }
@@ -803,7 +803,7 @@ impl BlockStore {
             .points
             .get(mount_point)
             .map(|pc| pc.display_text().to_owned())
-            .and_then(|p| if p.is_empty() { None } else { Some(p) });
+            .filter(|p| !p.is_empty());
 
         self.build_projected_store(&own_ids, hint, &root_ids, &[], &mount_path_overrides)
     }

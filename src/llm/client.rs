@@ -338,41 +338,40 @@ impl LlmClient {
 
         // Retry with a higher limit only when the response was truncated and
         // we have a finite cap that can be raised.
-        if response_hit_token_limit(&value) {
-            if let Some(current) = max_completion_tokens {
-                let retry_max_tokens = (current.saturating_mul(2)).min(2_000);
-                if retry_max_tokens > current {
-                    tracing::warn!(
+        if response_hit_token_limit(&value)
+            && let Some(current) = max_completion_tokens
+        {
+            let retry_max_tokens = (current.saturating_mul(2)).min(2_000);
+            if retry_max_tokens > current {
+                tracing::warn!(
+                    purpose,
+                    first_max_completion_tokens = current,
+                    retry_max_completion_tokens = retry_max_tokens,
+                    "llm response reached token limit with no extractable text; retrying once"
+                );
+                let (retry_value, retry_body) = self
+                    .send_completion_request(&url, prompt, temperature, Some(retry_max_tokens))
+                    .await?;
+                if let Some(content) = extract_completion_content_from_chat_value(&retry_value) {
+                    tracing::info!(
                         purpose,
-                        first_max_completion_tokens = current,
-                        retry_max_completion_tokens = retry_max_tokens,
-                        "llm response reached token limit with no extractable text; retrying once"
+                        chars = content.len(),
+                        max_completion_tokens = retry_max_tokens,
+                        "llm completion response after token-limit retry"
                     );
-                    let (retry_value, retry_body) = self
-                        .send_completion_request(&url, prompt, temperature, Some(retry_max_tokens))
-                        .await?;
-                    if let Some(content) = extract_completion_content_from_chat_value(&retry_value)
-                    {
-                        tracing::info!(
-                            purpose,
-                            chars = content.len(),
-                            max_completion_tokens = retry_max_tokens,
-                            "llm completion response after token-limit retry"
-                        );
-                        return Ok(content);
-                    }
-                    tracing::error!(
-                        purpose,
-                        body_preview = %preview_body(&retry_body),
-                        finish_reason = ?first_choice_finish_reason(&retry_value),
-                        completion_tokens = ?completion_tokens(&retry_value),
-                        "llm retry response still has no extractable text"
-                    );
-                    return Err(LlmError::InvalidResponse);
+                    return Ok(content);
                 }
+                tracing::error!(
+                    purpose,
+                    body_preview = %preview_body(&retry_body),
+                    finish_reason = ?first_choice_finish_reason(&retry_value),
+                    completion_tokens = ?completion_tokens(&retry_value),
+                    "llm retry response still has no extractable text"
+                );
+                return Err(LlmError::InvalidResponse);
             }
-            // When unlimited (None), there is no higher limit to try.
         }
+        // When unlimited (None), there is no higher limit to try.
 
         tracing::error!(
             purpose,

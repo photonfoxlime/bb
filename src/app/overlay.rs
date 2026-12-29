@@ -15,6 +15,7 @@ use iced::Task;
 
 /// Messages for overlay and popup management.
 #[derive(Debug, Clone)]
+#[allow(clippy::enum_variant_names)]
 pub enum OverlayMessage {
     ToggleOverflow(BlockId),
     /// Toggle the mount header path-operations overflow menu.

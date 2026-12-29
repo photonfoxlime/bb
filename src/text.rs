@@ -60,10 +60,10 @@ pub fn split_by_script(s: &str) -> Vec<(Script, String)> {
         }
     }
 
-    if let Some(cs) = cur_script {
-        if !buf.is_empty() {
-            out.push((cs, buf));
-        }
+    if let Some(cs) = cur_script
+        && !buf.is_empty()
+    {
+        out.push((cs, buf));
     }
     out
 }
@@ -130,9 +130,8 @@ pub fn word_token_spans_for_navigation(line: &str) -> Vec<WordTokenSpan> {
     let mut run_script: Option<Script> = None;
     let mut run_start_byte = 0usize;
     let mut run_start_char = 0usize;
-    let mut total_chars = 0usize;
 
-    for (byte_idx, ch) in line.char_indices() {
+    for (total_chars, (byte_idx, ch)) in line.char_indices().enumerate() {
         let sc = script_of(ch);
         match run_script {
             | None => {
@@ -149,7 +148,6 @@ pub fn word_token_spans_for_navigation(line: &str) -> Vec<WordTokenSpan> {
                 run_start_char = total_chars;
             }
         }
-        total_chars += 1;
     }
 
     if let Some(script) = run_script {
@@ -529,7 +527,7 @@ mod tests {
 
         // With no boundaries, they should all end up in one phrase (space-joined).
         // (Our phrase builder joins tokens with spaces.)
-        let p = phrases.get(0).expect("should have at least one phrase");
+        let p = phrases.first().expect("should have at least one phrase");
         assert!(p.contains("node.js"));
         assert!(p.contains("foo-bar"));
         assert!(p.contains("x86_64"));

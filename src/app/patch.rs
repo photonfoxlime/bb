@@ -179,7 +179,7 @@ fn handle_start(state: &mut AppState, kind: PatchKind, block_id: BlockId) -> Tas
 
     let instruction = state.store.remove_instruction_draft(&block_id).map(|d| d.instruction);
 
-    let request_task = match kind {
+    match kind {
         | PatchKind::Amplify => {
             let max_tokens = state.config.tasks.amplify.token_limit.as_api_param();
             let prompt = llm::TaskPromptConfig::amplify(
@@ -304,9 +304,7 @@ fn handle_start(state: &mut AppState, kind: PatchKind, block_id: BlockId) -> Tas
             state.llm_requests.replace_distill_handle(block_id, handle);
             task
         }
-    };
-
-    request_task
+    }
 }
 
 fn handle_cancel(state: &mut AppState, kind: PatchKind, block_id: BlockId) -> Task<Message> {
@@ -434,20 +432,21 @@ fn handle_apply_rewrite(state: &mut AppState, block_id: BlockId) -> Task<Message
         if let Some(rewrite) = rewrite_opt {
             s.store.update_point(&block_id, rewrite.clone());
             s.editor_buffers.set_text(&block_id, &rewrite);
-            if let Some(d) = s.store.amplification_draft(&block_id) {
-                if d.rewrite.is_none() && d.children.is_empty() {
-                    s.store.remove_amplification_draft(&block_id);
-                }
+            if let Some(d) = s.store.amplification_draft(&block_id)
+                && d.rewrite.is_none()
+                && d.children.is_empty()
+            {
+                s.store.remove_amplification_draft(&block_id);
             }
-            if let Some(d) = s.store.atomization_draft(&block_id) {
-                if d.points.is_empty() {
-                    s.store.remove_atomization_draft(&block_id);
-                }
+            if let Some(d) = s.store.atomization_draft(&block_id)
+                && d.points.is_empty()
+            {
+                s.store.remove_atomization_draft(&block_id);
             }
-            if let Some(d) = s.store.distillation_draft(&block_id) {
-                if d.redundant_children.is_empty() {
-                    s.store.remove_distillation_draft(&block_id);
-                }
+            if let Some(d) = s.store.distillation_draft(&block_id)
+                && d.redundant_children.is_empty()
+            {
+                s.store.remove_distillation_draft(&block_id);
             }
             true
         } else {
@@ -534,15 +533,17 @@ fn handle_accept_child(
                     s.editor_buffers.set_text(&child_id, &point);
                     save = true;
                 }
-                if let Some(d) = s.store.amplification_draft(&block_id) {
-                    if d.rewrite.is_none() && d.children.is_empty() {
-                        s.store.remove_amplification_draft(&block_id);
-                    }
+                if let Some(d) = s.store.amplification_draft(&block_id)
+                    && d.rewrite.is_none()
+                    && d.children.is_empty()
+                {
+                    s.store.remove_amplification_draft(&block_id);
                 }
-                if let Some(d) = s.store.atomization_draft(&block_id) {
-                    if d.points.is_empty() && d.rewrite.is_none() {
-                        s.store.remove_atomization_draft(&block_id);
-                    }
+                if let Some(d) = s.store.atomization_draft(&block_id)
+                    && d.points.is_empty()
+                    && d.rewrite.is_none()
+                {
+                    s.store.remove_atomization_draft(&block_id);
                 }
             }
             save
@@ -556,12 +557,12 @@ fn handle_accept_child(
         .and_then(|d| d.redundant_children.get(child_index).copied());
     if let Some(cid) = cid_opt {
         state.mutate_with_undo_and_persist("after accepting child deletion", |s| {
-            if s.store.node(&cid).is_some() {
-                if let Some(removed) = s.store.remove_block_subtree(&cid) {
-                    s.editor_buffers.remove_blocks(&removed);
-                    for id in &removed {
-                        s.llm_requests.remove_block(*id);
-                    }
+            if s.store.node(&cid).is_some()
+                && let Some(removed) = s.store.remove_block_subtree(&cid)
+            {
+                s.editor_buffers.remove_blocks(&removed);
+                for id in &removed {
+                    s.llm_requests.remove_block(*id);
                 }
             }
             if let Some(draft) = s.store.distillation_draft(&block_id) {
@@ -612,13 +613,13 @@ fn handle_reject_child(
                 s.store.remove_atomization_draft(&block_id);
             }
         }
-        if let Some(draft) = s.store.distillation_draft(&block_id) {
-            if child_index < draft.redundant_children.len() {
-                let mut updated = draft.clone();
-                updated.redundant_children.remove(child_index);
-                s.store.insert_distillation_draft(block_id, updated);
-                changed = true;
-            }
+        if let Some(draft) = s.store.distillation_draft(&block_id)
+            && child_index < draft.redundant_children.len()
+        {
+            let mut updated = draft.clone();
+            updated.redundant_children.remove(child_index);
+            s.store.insert_distillation_draft(block_id, updated);
+            changed = true;
         }
         changed
     });
@@ -653,12 +654,12 @@ fn handle_accept_all_children(state: &mut AppState, block_id: BlockId) -> Task<M
         }
         if let Some(draft) = s.store.distillation_draft(&block_id).cloned() {
             for cid in &draft.redundant_children {
-                if s.store.node(cid).is_some() {
-                    if let Some(removed) = s.store.remove_block_subtree(cid) {
-                        s.editor_buffers.remove_blocks(&removed);
-                        for id in &removed {
-                            s.llm_requests.remove_block(*id);
-                        }
+                if s.store.node(cid).is_some()
+                    && let Some(removed) = s.store.remove_block_subtree(cid)
+                {
+                    s.editor_buffers.remove_blocks(&removed);
+                    for id in &removed {
+                        s.llm_requests.remove_block(*id);
                     }
                 }
             }
@@ -699,17 +700,17 @@ fn handle_discard_all_children(state: &mut AppState, block_id: BlockId) -> Task<
             s.store.remove_atomization_draft(&block_id);
             changed = true;
         }
-        if let Some(d) = s.store.distillation_draft(&block_id) {
-            if !d.redundant_children.is_empty() {
-                s.store.insert_distillation_draft(
-                    block_id,
-                    DistillationDraftRecord {
-                        reduction: d.reduction.clone(),
-                        redundant_children: vec![],
-                    },
-                );
-                changed = true;
-            }
+        if let Some(d) = s.store.distillation_draft(&block_id)
+            && !d.redundant_children.is_empty()
+        {
+            s.store.insert_distillation_draft(
+                block_id,
+                DistillationDraftRecord {
+                    reduction: d.reduction.clone(),
+                    redundant_children: vec![],
+                },
+            );
+            changed = true;
         }
         changed
     });
@@ -793,7 +794,7 @@ pub fn render_patch_panel<'a>(
         }
         | PatchDraft::Distill(d) => {
             let current_point = state.store.point(block_id).unwrap_or_default();
-            let point_applied = d.reduction.as_ref().map_or(false, |r| current_point == *r);
+            let point_applied = d.reduction.as_ref().is_some_and(|r| current_point == *r);
             let rewrite =
                 d.reduction.as_deref().filter(|_| !point_applied).map(|r| RewriteSection::Diff {
                     title: t!("doc_reduce").to_string(),

@@ -123,14 +123,13 @@ impl BloomingBlockery {
 
     /// Launch the iced GUI application with fonts, icon, theme, and subscriptions configured.
     pub fn gui() -> anyhow::Result<()> {
-        let window_settings = {
-            let mut window_settings = iced::window::Settings::default();
-            window_settings.icon = iced::window::icon::from_file_data(
+        let window_settings = iced::window::Settings {
+            icon: iced::window::icon::from_file_data(
                 include_bytes!("../assets/icons/icon.PNG").as_slice(),
                 None,
             )
-            .ok();
-            window_settings
+            .ok(),
+            ..Default::default()
         };
 
         let () = iced::application(AppState::load, AppState::update, AppState::view)
